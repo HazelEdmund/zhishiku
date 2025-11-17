@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI知识图谱 - 矩阵树图直接展示</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 15px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            border-radius: 4px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            height: 700px;
+        }
+        
+        #treemap-chart {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+        
+        /* 自定义术语卡片样式 */
+        .term-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 6px;
+            padding: 8px;
+            margin: 2px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-left: 3px solid;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .term-card h4 {
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-size: 12px;
+        }
+        
+        .term-card p {
+            color: #555;
+            margin-bottom: 3px;
+            font-size: 10px;
+        }
+        
+        .term-card .label {
+            font-weight: 600;
+            color: #3498db;
+            font-size: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .legend {
+                gap: 10px;
+            }
+            
+            .legend-item {
+                font-size: 12px;
+                padding: 4px 10px;
+            }
+            
+            .chart-container {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI破局·老高 核心术语实战清单 V2.0</h1>
+            <p>全面解析人工智能领域核心概念，助力您快速掌握AI知识体系</p>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #e67e22;"></div>
+                    <span>底层逻辑（道）</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #3498db;"></div>
+                    <span>模型引擎（器）</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #2ecc71;"></div>
+                    <span>实战应用（术）</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #9b59b6;"></div>
+                    <span>进阶落地（局）</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <div id="treemap-chart"></div>
+        </div>
+        
+        <div class="footer">
+            <p>AI知识图谱 &copy; 2023 | 数据来源：AI破局·老高核心术语实战清单 V2.0</p>
+        </div>
+    </div>
+
+    <script>
+        // 知识图谱数据
+        const knowledgeData = {
+            name: "AI破局·老高 核心术语实战清单 V2.0",
+            children: [
+                {
+                    name: "底层逻辑（道）", 
+                    value: 4, 
+                    itemStyle: { color: '#e67e22' },
+                    children: [
+                        { 
+                            name: "人工智能 (AI)", 
+                            value: 1, 
+                            sayHuman: "让机器能像人一样思考、学习、干活的总称", 
+                            laoGao: "这是大旗，底下所有技术都是为这个目标服务的"
+                        },
+                        { 
+                            name: "机器学习 (ML)", 
+                            value: 1, 
+                            sayHuman: "AI的核心打法，让电脑从数据里自己找规律，不用手把手写死规则", 
+                            laoGao: "从\"手工作业\"升级到\"自动化流水线\"的关键一步"
+                        },
+                        { 
+                            name: "深度学习 (DL)", 
+                            value: 1, 
+                            sayHuman: "机器学习里最猛的一个门派，用\"神经网络\"模仿人脑，处理复杂问题", 
+                            laoGao: "当前所有AI爆款的发动机，比如图像识别、大模型"
+                        },
+                        { 
+                            name: "神经网络 (NN)", 
+                            value: 1, 
+                            sayHuman: "深度学习的物理结构，像乐高积木，通过多层神经元连接来模拟人脑", 
+                            laoGao: "AI的\"大脑\"物理结构，决定了它的学习能力天花板"
+                        }
+                    ]
+                },
+                {
+                    name: "模型引擎（器）", 
+                    value: 4, 
+                    itemStyle: { color: '#3498db' },
+                    children: [
+                        { 
+                            name: "大语言模型 (LLM)", 
+                            value: 1, 
+                            sayHuman: "专门处理和生成人类语言的超大规模神经网络", 
+                            laoGao: "像一个读遍天下书的智者，你问它什么，它都能跟你聊"
+                        },
+                        { 
+                            name: "多模态模型 (Multimodal)", 
+                            value: 1, 
+                            sayHuman: "不只看文字，还能理解图片、声音等多种信息的\"全能型\"模型", 
+                            laoGao: "从\"文科生\"进化成了\"全科生\"，更接近人类的感知方式"
+                        },
+                        { 
+                            name: "开源模型 (Open Source)", 
+                            value: 1, 
+                            sayHuman: "把源代码和模型权重公开，让你能免费使用、修改和分发的模型", 
+                            laoGao: "把\"祖传秘方\"公开了，谁都能照着做菜还能自己改良"
+                        },
+                        { 
+                            name: "闭源模型 (Closed Source)", 
+                            value: 1, 
+                            sayHuman: "不公开内部细节，你只能通过API调用，无法自行修改的模型", 
+                            laoGao: "像租用\"云厨房\"，菜好吃，但你不知道配方，也不能自己改"
+                        }
+                    ]
+                },
+                {
+                    name: "实战应用（术）", 
+                    value: 3, 
+                    itemStyle: { color: '#2ecc71' },
+                    children: [
+                        { 
+                            name: "生成式AI (GenAI)", 
+                            value: 1, 
+                            sayHuman: "能\"无中生有\"，创造全新内容（文字、图片、代码等）的AI", 
+                            laoGao: "从\"分析师\"变成了\"创造师\"，是内容生产的革命"
+                        },
+                        { 
+                            name: "提示词 (Prompt)", 
+                            value: 1, 
+                            sayHuman: "你给AI下的指令或问题，是与AI沟通的\"方向盘\"", 
+                            laoGao: "像给厨师点菜，要说\"微辣多放醋\"，AI才能给你想要的"
+                        },
+                        { 
+                            name: "API", 
+                            value: 1, 
+                            sayHuman: "应用程序编程接口，让你能直接调用别人封装好的AI能力", 
+                            laoGao: "AI能力的\"标准插座\"，即插即用，不用自己发电"
+                        }
+                    ]
+                },
+                {
+                    name: "进阶落地（局）", 
+                    value: 3, 
+                    itemStyle: { color: '#9b59b6' },
+                    children: [
+                        { 
+                            name: "微调 (Fine-tuning)", 
+                            value: 1, 
+                            sayHuman: "用你自己的专业数据，在预训练模型的基础上进行二次训练", 
+                            laoGao: "给通用AI\"开小灶\"，把它培养成你行业的专属专家"
+                        },
+                        { 
+                            name: "RAG (检索增强生成)", 
+                            value: 1, 
+                            sayHuman: "让AI在回答问题前，先从你的知识库检索相关信息，再生成答案", 
+                            laoGao: "让AI\"先翻书，再答题\"，从根本上杜绝胡说八道"
+                        },
+                        { 
+                            name: "AI代理 (AI Agent)", 
+                            value: 1, 
+                            sayHuman: "能自主理解、规划、执行复杂任务，并调用工具完成的智能体", 
+                            laoGao: "从\"算盘\"升级为\"AI员工\"，你只管下目标，它负责搞定全过程"
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // 初始化图表
+        const myChart = echarts.init(document.getElementById('treemap-chart'));
+
+        // 准备数据 - 将所有术语作为叶子节点
+        const treemapData = knowledgeData.children.map(category => {
+            return {
+                name: category.name,
+                value: category.children.length,
+                itemStyle: category.itemStyle,
+                children: category.children.map(term => {
+                    return {
+                        name: term.name,
+                        value: 1,
+                        itemStyle: {
+                            color: category.itemStyle.color,
+                            borderColor: '#fff',
+                            borderWidth: 1
+                        },
+                        // 添加自定义属性，用于tooltip
+                        sayHuman: term.sayHuman,
+                        laoGao: term.laoGao,
+                        // 创建自定义HTML内容用于显示在矩形内
+                        label: {
+                            formatter: function(params) {
+                                return [
+                                    '{title|' + params.name + '}',
+                                    '{content|' + term.sayHuman.substring(0, 20) + '...}'
+                                ].join('\n');
+                            },
+                            rich: {
+                                title: {
+                                    fontSize: 12,
+                                    color: '#fff',
+                                    fontWeight: 'bold',
+                                    lineHeight: 16
+                                },
+                                content: {
+                                    fontSize: 10,
+                                    color: '#f0f0f0',
+                                    lineHeight: 14
+                                }
+                            }
+                        }
+                    };
+                })
+            };
+        });
+
+        // ECharts配置
+        const option = {
+            tooltip: {
+                trigger: 'item',
+                formatter: function (params) {
+                    if (params.data.sayHuman && params.data.laoGao) {
+                        return `
+                            <div style="font-weight:bold;margin-bottom:5px;font-size:14px;">${params.name}</div>
+                            <div style="margin-bottom:3px;color:#666;">分类: ${params.treePathInfo[1].name}</div>
+                            <div style="margin-bottom:5px;"><span style="color:#3498db;">说人话:</span> ${params.data.sayHuman}</div>
+                            <div><span style="color:#e67e22;">老高解读:</span> ${params.data.laoGao}</div>
+                        `;
+                    }
+                    return `<div style="font-weight:bold">${params.name}</div>`;
+                }
+            },
+            series: [{
+                name: 'AI知识图谱',
+                type: 'treemap',
+                data: treemapData,
+                leafDepth: 2,
+                roam: false,
+                nodeClick: false,
+                width: '100%',
+                height: '100%',
+                label: {
+                    show: true,
+                    formatter: '{b}',
+                    color: '#fff',
+                    fontSize: 12,
+                    textShadowBlur: 5, 
+                    textShadowColor: 'rgba(0, 0, 0, 0.8)',
+                    textBorderWidth: 0 
+                },
+                itemStyle: {
+                    gapWidth: 2,
+                    borderColor: '#f5f5f5'
+                },
+                levels: [
+                    {
+                        // 第一层：分类（底层逻辑、模型引擎等）
+                        itemStyle: {
+                            borderColor: '#333',
+                            borderWidth: 3,
+                            gapWidth: 8
+                        },
+                        label: {
+                            fontSize: 16,
+                            fontWeight: 'bold',
+                            formatter: function (params) {
+                                return `{name|${params.name}}\n{count|${params.value} 项术语}`;
+                            },
+                            rich: {
+                                name: {
+                                    fontSize: 16,
+                                    fontWeight: 'bold',
+                                    padding: [0, 0, 5, 0],
+                                    color: '#fff'
+                                },
+                                count: {
+                                    fontSize: 12,
+                                    color: '#eee'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        // 第二层：具体术语
+                        itemStyle: {
+                            borderColor: '#fff',
+                            borderWidth: 1,
+                            gapWidth: 2
+                        },
+                        upperLabel: {
+                            show: true,
+                            height: 30
+                        }
+                    }
+                ]
+            }]
+        };
+
+        myChart.setOption(option);
+
+        // 窗口大小变化时重设图表大小
+        window.addEventListener('resize', function () {
+            myChart.resize();
+        });
+    </script>
+</body>
+</html>

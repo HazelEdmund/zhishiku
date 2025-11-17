@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI认知课 - 商业变现篇</title>
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background: radial-gradient(circle at center, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif; 
+            color: white; 
+        }
+        #container { 
+            width: 100%; 
+            height: 100%; 
+        }
+        #info-panel { 
+            position: absolute; 
+            top: 20px; 
+            left: 20px; 
+            background: rgba(0,0,0,0.85); 
+            padding: 20px; 
+            border-radius: 15px; 
+            max-width: 450px; 
+            z-index: 100; 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        #info-panel h2 {
+            margin-top: 0;
+            color: #e94560;
+            border-bottom: 2px solid #e94560;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .node-title {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .node-description {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .node-quote {
+            font-style: italic;
+            color: #aaa;
+            border-left: 3px solid #e94560;
+            padding-left: 10px;
+            margin: 10px 0;
+        }
+        .node-connections {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-top: 15px;
+        }
+        .node-timeline {
+            font-size: 0.85em;
+            color: #4ecdc4;
+            margin: 5px 0;
+        }
+        #debug-panel { 
+            position: absolute; 
+            top: 20px; 
+            right: 20px; 
+            background: rgba(0,0,0,0.85); 
+            padding: 15px; 
+            border-radius: 10px; 
+            max-width: 300px; 
+            z-index: 100; 
+            font-size: 12px; 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        button {
+            background: #e94560;
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #c1354a;
+            transform: translateY(-2px);
+        }
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .level-core { color: #ffd93d; }
+        .level-1 { color: #e94560; }
+        .level-2 { color: #4ecdc4; }
+        .level-3 { color: #45b7d1; }
+        .level-4 { color: #96ceb4; }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    <div id="info-panel">
+        <h2>AI商业变现路径</h2>
+        <div id="node-details">点击任意节点查看详细信息</div>
+    </div>
+    <div id="debug-panel">
+        <h4>系统状态</h4>
+        <div id="debug-info">等待点击...</div>
+    </div>
+    
+    <div class="legend">
+        <h4>知识层级</h4>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #ffd93d;"></div>
+            <span>核心枢纽</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #e94560;"></div>
+            <span>变现赛道</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #4ecdc4;"></div>
+            <span>细分方向</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #45b7d1;"></div>
+            <span>入门阶段</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #96ceb4;"></div>
+            <span>进阶阶段</span>
+        </div>
+    </div>
+    
+    <div id="controls">
+        <button id="reset-view">重置视图</button>
+        <button id="toggle-links">显示/隐藏连接</button>
+        <button id="show-path">显示变现路径</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    
+    <script>
+        // 初始化
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('container').appendChild(renderer.domElement);
+        
+        // 调试信息
+        function updateDebugInfo(message) {
+            document.getElementById('debug-info').innerHTML = message;
+            console.log('DEBUG:', message);
+        }
+
+        updateDebugInfo('Three.js 初始化完成');
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        camera.position.z = 70;
+
+        // 光源
+        scene.add(new THREE.AmbientLight(0x404040, 0.6));
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+        directionalLight.position.set(50, 50, 50);
+        scene.add(directionalLight);
+
+        // AI商业变现知识体系数据
+        const aiBusinessData = {
+            // 中心节点
+            core: {
+                id: 'ai-business-core',
+                name: 'AI商业变现',
+                description: 'AI不是一个单一工具，而是一个完整的"生财生态系统"',
+                quote: '核心观点：选择适合自己的赛道，从低门槛到高壁垒、从内容到产品、从个人到生态',
+                level: 'core',
+                position: [0, 0, 0],
+                color: 0xffd93d,
+                size: 5
+            },
+            
+            // 第一层：四大赛道
+            level1: [
+                {
+                    id: 'aigc',
+                    name: 'AIGC（内容生产）',
+                    description: '最直接、参与人数最多的赛道，利用AI降本增效，生产高质量内容获取流量',
+                    quote: '流量与影响力的起点，适合新手/内容创作者',
+                    level: 1,
+                    position: [0, 0, 20],
+                    color: 0xe94560,
+                    size: 3.5,
+                    connections: ['ai-text', 'ai-video'],
+                    revenue: '平台广告分成、知识付费、IP授权、带货佣金'
+                },
+                {
+                    id: 'ai-programming',
+                    name: 'AI编程（产品开发）',
+                    description: '门槛稍高，但能构建长期、可复利的资产，核心是"用AI辅助开发软件产品"',
+                    quote: '打造自己的盈利产品，适合开发者/产品经理',
+                    level: 1,
+                    position: [17.3, 0, 10],
+                    color: 0xe94560,
+                    size: 3.5,
+                    connections: ['cursor', 'mcp'],
+                    revenue: 'SaaS订阅费、应用内购买、广告收入、技术服务费'
+                },
+                {
+                    id: 'ai-workflow',
+                    name: 'AI工作流（流程与自动化）',
+                    description: '面向企业和团队，核心是"用AI优化流程，解放人力"',
+                    quote: '提升效率，赋能组织，适合运营/管理者',
+                    level: 1,
+                    position: [17.3, 0, -10],
+                    color: 0xe94560,
+                    size: 3.5,
+                    connections: ['comfyui', 'ai-knowledge-base'],
+                    revenue: '流程优化咨询、定制化工作流开发、培训服务'
+                },
+                {
+                    id: 'ai-application',
+                    name: 'AI应用（产品与场景）',
+                    description: '将AI能力直接应用于当前最火爆的商业场景中，快速变现',
+                    quote: '直接切入火热的市场，适合创业者/冒险家',
+                    level: 1,
+                    position: [0, 0, -20],
+                    color: 0xe94560,
+                    size: 3.5,
+                    connections: ['ai-self-media', 'ai-ecommerce'],
+                    revenue: '直播带货、虚拟产品销售、电商运营服务、广告合作'
+                }
+            ],
+            
+            // 第二层：细分方向
+            level2: [
+                {
+                    id: 'ai-text',
+                    name: 'AI图文',
+                    description: '利用AI生成文章、小说、文案等文字内容',
+                    quote: '从基础写作到垂直小号矩阵，内容创作的全面升级',
+                    level: 2,
+                    position: [0, 0, 35],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['ai-writing', 'ai-novel'],
+                    parent: 'aigc'
+                },
+                {
+                    id: 'ai-video',
+                    name: 'AI视频',
+                    description: '利用AI生成数字人视频、AI动画等视频内容',
+                    quote: '从短视频到中长视频，视频内容生产的革命',
+                    level: 2,
+                    position: [30.3, 0, 17.5],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['ai-shorts', 'ai-long-video'],
+                    parent: 'aigc'
+                },
+                {
+                    id: 'ai-self-media',
+                    name: 'AI自媒体',
+                    description: '利用AI提升自媒体内容质量和数量，打造IP',
+                    quote: '从文案自动化到多平台运营，自媒体效率革命',
+                    level: 2,
+                    position: [30.3, 0, -17.5],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['auto-content', 'ai-ip'],
+                    parent: 'ai-application'
+                },
+                {
+                    id: 'ai-ecommerce',
+                    name: 'AI电商',
+                    description: '将AI应用于电商直播、商品文案、客服等环节',
+                    quote: '从数字人直播到虚拟产品，电商运营的智能化',
+                    level: 2,
+                    position: [0, 0, -35],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['ai-live', 'virtual-product'],
+                    parent: 'ai-application'
+                }
+            ],
+            
+            // 第三层：入门阶段（2024.12）
+            level3: [
+                {
+                    id: 'ai-writing',
+                    name: 'AI写作',
+                    description: '使用ChatGPT、DeepSeek等工具快速生成公众号文章、知乎回答、微博文案',
+                    quote: '内容创作的基础，快速入门AI应用',
+                    level: 3,
+                    position: [0, 0, 50],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    connections: ['ai-novel'],
+                    parent: 'ai-text',
+                    timeline: '2024.12'
+                },
+                {
+                    id: 'ai-shorts',
+                    name: 'YouTube AI Shorts',
+                    description: '利用AI工具生成数字人视频或AI动画，通过短视频广告分成和带货变现',
+                    quote: '短视频风口，快速获取流量和收益',
+                    level: 3,
+                    position: [43.3, 0, 25],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    connections: ['ai-long-video'],
+                    parent: 'ai-video',
+                    timeline: '2024.12'
+                },
+                {
+                    id: 'cursor',
+                    name: 'Cursor入门',
+                    description: '学习使用AI编程工具辅助代码编写和调试，降低编程门槛',
+                    quote: '编程新手的福音，快速上手AI辅助开发',
+                    level: 3,
+                    position: [43.3, 0, -25],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    connections: ['ai-web-app'],
+                    parent: 'ai-programming',
+                    timeline: '2024.12'
+                },
+                {
+                    id: 'comfyui',
+                    name: 'ComfyUI工作流',
+                    description: '在AI绘画领域，通过搭建可复用的工作流，极大提升出图效率和稳定性',
+                    quote: 'AI绘画效率革命，从手动到自动化',
+                    level: 3,
+                    position: [0, 0, -50],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    connections: ['ai-knowledge-base'],
+                    parent: 'ai-workflow',
+                    timeline: '2024.12'
+                },
+                {
+                    id: 'auto-content',
+                    name: '公众号级文案自动化',
+                    description: '利用AI自动生成符合公众号调性的高质量文案',
+                    quote: '自媒体内容生产的效率革命',
+                    level: 3,
+                    position: [30.3, 0, -42.5],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    connections: ['ai-ip'],
+                    parent: 'ai-self-media',
+                    timeline: '2024.12'
+                },
+                {
+                    id: 'ai-live',
+                    name: 'AI数字人直播',
+                    description: '利用AI数字人进行直播带货，降低人力成本',
+                    quote: '电商直播的新形态，24小时不间断',
+                    level: 3,
+                    position: [17.3, 0, -47.5],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    connections: ['ai-ecommerce-enhance'],
+                    parent: 'ai-ecommerce',
+                    timeline: '2024.12'
+                }
+            ],
+            
+            // 第四层：进阶阶段（2025.3-2025.9）
+            level4: [
+                {
+                    id: 'ai-novel',
+                    name: 'AI小说',
+                    description: '利用AI进行小说创作、续写，在网文平台变现',
+                    quote: '从短内容到长内容，内容创作的深度拓展',
+                    level: 4,
+                    position: [8.7, 0, 57.5],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    connections: ['ai-enhanced-writing'],
+                    parent: 'ai-writing',
+                    timeline: '2025.3'
+                },
+                {
+                    id: 'ai-long-video',
+                    name: 'YouTube AI中长视频',
+                    description: '从短视频扩展到更有深度的中长视频，建立更强的粉丝粘性和品牌价值',
+                    quote: '内容深度和品牌价值的提升',
+                    level: 4,
+                    position: [56.3, 0, 32.5],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    parent: 'ai-shorts',
+                    timeline: '2025.9'
+                },
+                {
+                    id: 'ai-web-app',
+                    name: 'AI Web & AI iOS 应用',
+                    description: '开发小型AI工具网站或移动应用',
+                    quote: '从使用工具到创造工具，产品思维的实践',
+                    level: 4,
+                    position: [56.3, 0, -32.5],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    connections: ['mcp'],
+                    parent: 'cursor',
+                    timeline: '2025.3-2025.6'
+                },
+                {
+                    id: 'mcp',
+                    name: 'MCP入门',
+                    description: '学习使用Model Context Protocol，更高效地连接AI模型与外部数据和工具',
+                    quote: 'AI系统集成的关键技术',
+                    level: 4,
+                    position: [69.3, 0, -17.5],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    connections: ['claude-code'],
+                    parent: 'ai-web-app',
+                    timeline: '2025.6'
+                },
+                {
+                    id: 'ai-knowledge-base',
+                    name: 'AI知识库搭建',
+                    description: '为企业搭建内部AI知识库，实现智能问答和知识管理',
+                    quote: '企业知识管理的智能化升级',
+                    level: 4,
+                    position: [17.3, 0, -57.5],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    connections: ['n8n-automation'],
+                    parent: 'comfyui',
+                    timeline: '2025.6'
+                },
+                {
+                    id: 'ai-ip',
+                    name: 'AI赋能IP',
+                    description: '帮助真人IP用AI提升内容质量和数量',
+                    quote: '个人品牌的价值放大',
+                    level: 4,
+                    position: [43.3, 0, -50],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    connections: ['ai-digital-human'],
+                    parent: 'auto-content',
+                    timeline: '2025.3'
+                },
+                {
+                    id: 'ai-ecommerce-enhance',
+                    name: 'AI赋能电商',
+                    description: '用于商品文案、客服、营销图片生成等电商环节',
+                    quote: '电商全流程的智能化',
+                    level: 4,
+                    position: [30.3, 0, -57.5],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    connections: ['virtual-product'],
+                    parent: 'ai-live',
+                    timeline: '2025.3'
+                }
+            ]
+        };
+
+        const nodes = {};
+        const nodeMeshes = [];
+        const connections = [];
+
+        // 创建所有节点
+        function createNodes() {
+            // 创建中心节点
+            const coreData = aiBusinessData.core;
+            const coreGeometry = new THREE.SphereGeometry(coreData.size, 32, 32);
+            const coreMaterial = new THREE.MeshPhongMaterial({ 
+                color: coreData.color,
+                emissive: coreData.color,
+                emissiveIntensity: 0.3
+            });
+            const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
+            coreMesh.position.set(...coreData.position);
+            coreMesh.userData = coreData;
+            scene.add(coreMesh);
+            nodes[coreData.id] = coreMesh;
+            nodeMeshes.push(coreMesh);
+            
+            updateDebugInfo(`创建核心节点: ${coreData.name}`);
+
+            // 创建各层节点
+            ['level1', 'level2', 'level3', 'level4'].forEach(level => {
+                aiBusinessData[level].forEach(nodeData => {
+                    const geometry = new THREE.SphereGeometry(nodeData.size, 24, 24);
+                    const material = new THREE.MeshPhongMaterial({ 
+                        color: nodeData.color,
+                        emissive: nodeData.color,
+                        emissiveIntensity: 0.2
+                    });
+                    
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.position.set(...nodeData.position);
+                    mesh.userData = nodeData;
+                    
+                    scene.add(mesh);
+                    nodes[nodeData.id] = mesh;
+                    nodeMeshes.push(mesh);
+                    
+                    updateDebugInfo(`创建节点: ${nodeData.name}`);
+                });
+            });
+            
+            updateDebugInfo(`共创建 ${nodeMeshes.length} 个节点`);
+        }
+
+        // 创建连接线
+        function createConnections() {
+            // 从中心到第一层的连接
+            aiBusinessData.level1.forEach(node => {
+                createConnection('ai-business-core', node.id, aiBusinessData.core.color);
+            });
+            
+            // 第一层内部的连接
+            aiBusinessData.level1.forEach(node => {
+                node.connections.forEach(targetId => {
+                    createConnection(node.id, targetId, node.color, 0.4);
+                });
+            });
+            
+            // 跨层连接（父级关系）
+            ['level2', 'level3', 'level4'].forEach(level => {
+                aiBusinessData[level].forEach(node => {
+                    if (node.parent) {
+                        createConnection(node.parent, node.id, node.color);
+                    }
+                });
+            });
+            
+            // 同层内部的连接
+            ['level2', 'level3', 'level4'].forEach(level => {
+                aiBusinessData[level].forEach(node => {
+                    if (node.connections) {
+                        node.connections.forEach(targetId => {
+                            createConnection(node.id, targetId, node.color, 0.4);
+                        });
+                    }
+                });
+            });
+            
+            updateDebugInfo(`创建了 ${connections.length} 条连接线`);
+        }
+
+        function createConnection(sourceId, targetId, color = 0x888888, opacity = 0.7) {
+            const sourceNode = nodes[sourceId];
+            const targetNode = nodes[targetId];
+            
+            if (sourceNode && targetNode) {
+                // 使用曲线创建更自然的连接
+                const start = sourceNode.position.clone();
+                const end = targetNode.position.clone();
+                
+                // 计算控制点使曲线更平滑
+                const mid = new THREE.Vector3().lerpVectors(start, end, 0.5);
+                mid.y += 5; // 给曲线一些高度
+                
+                const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+                
+                const points = curve.getPoints(20);
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                
+                const material = new THREE.LineBasicMaterial({ 
+                    color: color,
+                    transparent: true,
+                    opacity: opacity,
+                    linewidth: 2
+                });
+                
+                const curveLine = new THREE.Line(geometry, material);
+                scene.add(curveLine);
+                connections.push(curveLine);
+            }
+        }
+
+        // 点击事件处理
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        // 绑定点击事件到canvas
+        renderer.domElement.addEventListener('click', onNodeClick, false);
+
+        function onNodeClick(event) {
+            // 计算标准化设备坐标
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            
+            updateDebugInfo(`点击位置: (${mouse.x.toFixed(2)}, ${mouse.y.toFixed(2)})`);
+            
+            // 更新射线
+            raycaster.setFromCamera(mouse, camera);
+            
+            // 检测交集
+            const intersects = raycaster.intersectObjects(nodeMeshes);
+            updateDebugInfo(`检测到 ${intersects.length} 个交点`);
+            
+            if (intersects.length > 0) {
+                const clickedObject = intersects[0].object;
+                const nodeData = clickedObject.userData;
+                
+                updateDebugInfo(`成功点击: ${nodeData.name}`);
+                displayNodeInfo(nodeData);
+                animateClick(clickedObject);
+            } else {
+                updateDebugInfo('未点击到任何节点');
+            }
+        }
+
+        function displayNodeInfo(nodeData) {
+            const details = document.getElementById('node-details');
+            
+            // 获取关联节点名称
+            let connectionsInfo = '';
+            if (nodeData.connections && nodeData.connections.length > 0) {
+                const connectionNames = nodeData.connections.map(id => {
+                    let nodeName = id;
+                    // 查找节点名称
+                    if (id === 'ai-business-core') nodeName = 'AI商业变现';
+                    else {
+                        ['level1', 'level2', 'level3', 'level4'].forEach(level => {
+                            const found = aiBusinessData[level].find(n => n.id === id);
+                            if (found) nodeName = found.name;
+                        });
+                    }
+                    return nodeName;
+                });
+                
+                connectionsInfo = `<div class="node-connections"><strong>发展路径:</strong> ${connectionNames.join(' → ')}</div>`;
+            }
+            
+            // 获取父节点名称（如果有）
+            let parentInfo = '';
+            if (nodeData.parent) {
+                let parentName = nodeData.parent;
+                if (nodeData.parent === 'ai-business-core') parentName = 'AI商业变现';
+                else {
+                    ['level1', 'level2', 'level3'].forEach(level => {
+                        const found = aiBusinessData[level].find(n => n.id === nodeData.parent);
+                        if (found) parentName = found.name;
+                    });
+                }
+                parentInfo = `<div class="node-connections"><strong>所属领域:</strong> ${parentName}</div>`;
+            }
+            
+            // 时间线信息
+            let timelineInfo = '';
+            if (nodeData.timeline) {
+                timelineInfo = `<div class="node-timeline"><strong>推荐学习时间:</strong> ${nodeData.timeline}</div>`;
+            }
+            
+            // 变现模式信息
+            let revenueInfo = '';
+            if (nodeData.revenue) {
+                revenueInfo = `<div class="node-connections"><strong>变现模式:</strong> ${nodeData.revenue}</div>`;
+            }
+            
+            details.innerHTML = `
+                <div class="node-title level-${nodeData.level}">${nodeData.name}</div>
+                ${timelineInfo}
+                <div class="node-description">${nodeData.description}</div>
+                <div class="node-quote">${nodeData.quote}</div>
+                ${parentInfo}
+                ${connectionsInfo}
+                ${revenueInfo}
+                <div class="node-connections"><strong>知识层级:</strong> ${getLevelName(nodeData.level)}</div>
+            `;
+        }
+
+        function getLevelName(level) {
+            const levelNames = {
+                'core': '核心枢纽',
+                1: '变现赛道',
+                2: '细分方向',
+                3: '入门阶段',
+                4: '进阶阶段'
+            };
+            return levelNames[level] || '未知层级';
+        }
+
+        function animateClick(node) {
+            // 重置所有节点
+            nodeMeshes.forEach(mesh => {
+                mesh.scale.set(1, 1, 1);
+                mesh.material.emissiveIntensity = 0.2;
+            });
+            
+            // 高亮选中节点
+            node.scale.set(1.3, 1.3, 1.3);
+            node.material.emissiveIntensity = 0.5;
+        }
+
+        // 控制功能
+        document.getElementById('reset-view').addEventListener('click', () => {
+            controls.reset();
+            camera.position.set(0, 0, 70);
+        });
+
+        document.getElementById('toggle-links').addEventListener('click', () => {
+            connections.forEach(conn => {
+                conn.visible = !conn.visible;
+            });
+            updateDebugInfo(connections[0].visible ? '显示所有连接' : '隐藏所有连接');
+        });
+
+        document.getElementById('show-path').addEventListener('click', () => {
+            // 显示一条示例变现路径
+            const pathNodes = ['ai-business-core', 'aigc', 'ai-text', 'ai-writing', 'ai-novel'];
+            highlightPath(pathNodes);
+            updateDebugInfo('显示变现路径: 从入门到精通');
+        });
+
+        function highlightPath(pathNodeIds) {
+            // 重置所有节点
+            nodeMeshes.forEach(mesh => {
+                mesh.scale.set(1, 1, 1);
+                mesh.material.emissiveIntensity = 0.2;
+            });
+            
+            // 高亮路径上的节点
+            pathNodeIds.forEach(id => {
+                if (nodes[id]) {
+                    nodes[id].scale.set(1.3, 1.3, 1.3);
+                    nodes[id].material.emissiveIntensity = 0.6;
+                }
+            });
+            
+            // 显示路径信息
+            const pathNames = pathNodeIds.map(id => {
+                if (id === 'ai-business-core') return 'AI商业变现';
+                let name = id;
+                ['level1', 'level2', 'level3', 'level4'].forEach(level => {
+                    const found = aiBusinessData[level].find(n => n.id === id);
+                    if (found) name = found.name;
+                });
+                return name;
+            });
+            
+            const details = document.getElementById('node-details');
+            details.innerHTML = `
+                <div class="node-title">变现路径示例</div>
+                <div class="node-description">${pathNames.join(' → ')}</div>
+                <div class="node-quote">这是一条从基础内容创作到深度内容变现的路径</div>
+                <div class="node-connections">点击任意节点查看详细信息</div>
+            `;
+        }
+
+        // 添加环形引导线
+        function createRingGuides() {
+            const ringRadii = [20, 35, 50, 65];
+            const ringColors = [0xe94560, 0x4ecdc4, 0x45b7d1, 0x96ceb4];
+            const ringNames = ['变现赛道', '细分方向', '入门阶段', '进阶阶段'];
+            
+            ringRadii.forEach((radius, index) => {
+                const geometry = new THREE.RingGeometry(radius - 0.5, radius + 0.5, 64);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: ringColors[index],
+                    transparent: true,
+                    opacity: 0.1,
+                    side: THREE.DoubleSide
+                });
+                const ring = new THREE.Mesh(geometry, material);
+                ring.rotation.x = Math.PI / 2;
+                scene.add(ring);
+            });
+        }
+
+        // 添加背景粒子
+        function createParticles() {
+            const particleCount = 1000;
+            const particles = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            
+            for (let i = 0; i < particleCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 200;
+            }
+            
+            particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            
+            const particleMaterial = new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 0.3,
+                transparent: true,
+                opacity: 0.5
+            });
+            
+            const particleSystem = new THREE.Points(particles, particleMaterial);
+            scene.add(particleSystem);
+        }
+
+        // 初始化场景
+        function initScene() {
+            createRingGuides();
+            createNodes();
+            createConnections();
+            createParticles();
+            
+            // 初始显示核心节点信息
+            displayNodeInfo(aiBusinessData.core);
+            
+            updateDebugInfo('场景初始化完成，点击节点查看详细信息');
+        }
+
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // 节点浮动效果
+            const time = Date.now() * 0.001;
+            nodeMeshes.forEach((node, index) => {
+                // 中心节点不浮动
+                if (node.userData.id !== 'ai-business-core') {
+                    const float = Math.sin(time * 0.8 + index) * 0.8;
+                    node.position.y = float;
+                }
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // 窗口调整
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 启动应用
+        initScene();
+        animate();
+    </script>
+</body>
+</html>

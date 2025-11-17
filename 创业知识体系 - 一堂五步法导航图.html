@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创业知识体系 - 一堂五步法导航图</title>
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background: radial-gradient(circle at center, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif; 
+            color: white; 
+        }
+        #container { 
+            width: 100%; 
+            height: 100%; 
+        }
+        #info-panel { 
+            position: absolute; 
+            top: 20px; 
+            left: 20px; 
+            background: rgba(0,0,0,0.85); 
+            padding: 20px; 
+            border-radius: 15px; 
+            max-width: 500px; 
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 100; 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        #info-panel h2 {
+            margin-top: 0;
+            color: #e94560;
+            border-bottom: 2px solid #e94560;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .node-title {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .node-description {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .node-quote {
+            font-style: italic;
+            color: #aaa;
+            border-left: 3px solid #e94560;
+            padding-left: 10px;
+            margin: 10px 0;
+        }
+        .node-connections {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-top: 15px;
+        }
+        .node-list {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .node-list li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .tool-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 0.85em;
+        }
+        .tool-table th, .tool-table td {
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 8px;
+            text-align: left;
+        }
+        .tool-table th {
+            background: rgba(255,255,255,0.1);
+        }
+        #debug-panel { 
+            position: absolute; 
+            top: 20px; 
+            right: 20px; 
+            background: rgba(0,0,0,0.85); 
+            padding: 15px; 
+            border-radius: 10px; 
+            max-width: 300px; 
+            z-index: 100; 
+            font-size: 12px; 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        button {
+            background: #e94560;
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #c1354a;
+            transform: translateY(-2px);
+        }
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .level-core { color: #ffd93d; }
+        .level-1 { color: #e94560; }
+        .level-2 { color: #4ecdc4; }
+        .level-3 { color: #45b7d1; }
+        .level-4 { color: #96ceb4; }
+        .level-5 { color: #ff9a76; }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    <div id="info-panel">
+        <h2>创业知识体系</h2>
+        <div id="node-details">点击任意节点查看详细信息</div>
+    </div>
+    <div id="debug-panel">
+        <h4>系统状态</h4>
+        <div id="debug-info">等待点击...</div>
+    </div>
+    
+    <div class="legend">
+        <h4>知识层级</h4>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #ffd93d;"></div>
+            <span>核心框架</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #e94560;"></div>
+            <span>五步里程碑</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #4ecdc4;"></div>
+            <span>关键工具包</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #45b7d1;"></div>
+            <span>典型陷阱</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #96ceb4;"></div>
+            <span>成功案例</span>
+        </div>
+    </div>
+    
+    <div id="controls">
+        <button id="reset-view">重置视图</button>
+        <button id="toggle-links">显示/隐藏连接</button>
+        <button id="show-path">显示创业路径</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    
+    <script>
+        // 初始化
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('container').appendChild(renderer.domElement);
+        
+        // 调试信息
+        function updateDebugInfo(message) {
+            document.getElementById('debug-info').innerHTML = message;
+            console.log('DEBUG:', message);
+        }
+
+        updateDebugInfo('Three.js 初始化完成');
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        camera.position.z = 80;
+
+        // 光源
+        scene.add(new THREE.AmbientLight(0x404040, 0.6));
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+        directionalLight.position.set(50, 50, 50);
+        scene.add(directionalLight);
+
+        // 创业知识体系数据
+        const entrepreneurshipData = {
+            // 中心节点
+            core: {
+                id: 'entrepreneurship-core',
+                name: '创业五步法导航图',
+                description: '基于一堂五步法的系统化创业知识体系，将创业历程分解为五个环环相扣的关键里程碑',
+                quote: '核心口诀：全局预判，重点执行。本质是"关键假设驱动"的创业思维',
+                level: 'core',
+                position: [0, 0, 0],
+                color: 0xffd93d,
+                size: 5
+            },
+            
+            // 第一层：五步里程碑
+            level1: [
+                {
+                    id: 'demand-validation',
+                    name: '第一步：需求验证',
+                    description: '验证用户痛点真实存在且强烈，确定市场时机成熟',
+                    quote: '这是"锦上添花"的需求还是"雪中送炭"的刚需？',
+                    level: 1,
+                    position: [0, 0, 25],
+                    color: 0xe94560,
+                    size: 3.5,
+                    connections: ['solution-design'],
+                    coreQuestions: [
+                        '验证用户痛点真实存在且强烈',
+                        '确定市场时机成熟（Why Now?）'
+                    ]
+                },
+                {
+                    id: 'solution-design',
+                    name: '第二步：解决方案',
+                    description: '设计最小可行产品（MVP），验证方案比现有方案优10倍',
+                    quote: '与竞争对手或现有方案相比，你的核心优势是什么？',
+                    level: 1,
+                    position: [24, 0, 8],
+                    color: 0xe94560,
+                    size: 3.5,
+                    connections: ['business-model'],
+                    coreQuestions: [
+                        '设计最小可行产品（MVP）',
+                        '验证方案比现有方案优10倍'
+                    ]
+                },
+                {
+                    id: 'business-model',
+                    name: '第三步：商业模式',
+                    description: '验证单位经济模型成立（LTV > CAC），找到可复制的盈利模式',
+                    quote: '单位用户的终身价值（LTV）是否大于获取成本（CAC）？',
+                    level: 1,
+                    position: [15, 0, -20],
+                    color: 0xe94560,
+                    size: 3.5,
+                    connections: ['growth-expansion'],
+                    coreQuestions: [
+                        '验证单位经济模型成立（LTV > CAC）',
+                        '找到可复制的盈利模式'
+                    ]
+                },
+                {
+                    id: 'growth-expansion',
+                    name: '第四步：增长扩张',
+                    description: '找到可规模化的增长渠道，建立增长飞轮和网络效应',
+                    quote: '能否实现"增长黑客"式的自传播或低成本增长？',
+                    level: 1,
+                    position: [-15, 0, -20],
+                    color: 0xe94560,
+                    size: 3.5,
+                    connections: ['barrier-construction'],
+                    coreQuestions: [
+                        '找到可规模化的增长渠道',
+                        '建立增长飞轮和网络效应'
+                    ]
+                },
+                {
+                    id: 'barrier-construction',
+                    name: '第五步：壁垒构建',
+                    description: '建立长期竞争优势，防止竞争对手模仿超越',
+                    quote: '为什么未来是你而不是别人能赢得市场？',
+                    level: 1,
+                    position: [-24, 0, 8],
+                    color: 0xe94560,
+                    size: 3.5,
+                    connections: ['demand-validation'],
+                    coreQuestions: [
+                        '建立长期竞争优势',
+                        '防止竞争对手模仿超越'
+                    ]
+                }
+            ],
+            
+            // 第二层：关键工具包
+            level2: [
+                {
+                    id: 'oscar-model',
+                    name: '调研黑客OSCAR模型',
+                    description: '快速摸清行业现状和用户需求的系统化调研工具',
+                    quote: '应用场景：快速摸清行业现状和用户需求',
+                    level: 2,
+                    position: [0, 0, 45],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['key-assumption-canvas'],
+                    parent: 'demand-validation',
+                    steps: [
+                        'Objective（目标）→ 明确调研目标',
+                        'Scope（范围）→ 确定调研范围',
+                        'Checklist（清单）→ 制定调研清单',
+                        'Acquisition（获取）→ 获取调研数据',
+                        'Reasoning（判断）→ 分析得出结论'
+                    ],
+                    example: '挂脖空调项目通过OSCAR模型锁定"露营用户"核心场景'
+                },
+                {
+                    id: 'key-assumption-canvas',
+                    name: '关键假设画布',
+                    description: '将业务拆解为可验证的独立假设，识别高风险假设',
+                    quote: '重点关注那些风险最高、对成败影响最大的假设',
+                    level: 2,
+                    position: [15, 0, 40],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['demand-pressure-test'],
+                    parent: 'demand-validation',
+                    table: {
+                        headers: ['假设类型', '验证方法', '风险等级'],
+                        rows: [
+                            ['用户痛点假设', '深度访谈×50人', '高风险'],
+                            ['市场规模假设', '二手数据+专家咨询', '中风险'],
+                            ['需求时效性假设', '趋势分析+政策研判', '高风险']
+                        ]
+                    }
+                },
+                {
+                    id: 'demand-pressure-test',
+                    name: '需求压力测试',
+                    description: '通过极端场景测试需求的真实性和强度',
+                    quote: '验证需求在经济下行等极端情况下是否依然存在',
+                    level: 2,
+                    position: [-15, 0, 40],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    parent: 'demand-validation',
+                    tests: [
+                        '经济下行测试：经济衰退时需求是否依然存在？',
+                        '替代方案测试：现有解决方案用户满意度调查',
+                        '支付意愿测试：预购/众筹验证真实付费意愿'
+                    ]
+                },
+                {
+                    id: 'mvp-validation',
+                    name: 'MVP分级验证体系',
+                    description: '从人工模拟到完整产品的渐进式验证方法',
+                    quote: '成本区间：从0元（人工）到百万（开发）的弹性方案',
+                    level: 2,
+                    position: [40, 0, 15],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['low-cost-principles'],
+                    parent: 'solution-design',
+                    levels: [
+                        'L0 人工模拟 - 完全人工验证核心流程',
+                        'L1 极简原型 - 最小功能实现验证',
+                        'L2 功能闭环 - 核心功能完整实现',
+                        'L3 完整产品 - 完整产品体验'
+                    ]
+                },
+                {
+                    id: 'low-cost-principles',
+                    name: '低成本验证四原则',
+                    description: '用最小成本快速验证解决方案的有效性',
+                    quote: '尽早发布，小步快跑，克制设计，拥抱变化',
+                    level: 2,
+                    position: [35, 0, 0],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    parent: 'solution-design',
+                    principles: [
+                        '尽早发布：不要憋大招（案例：美团外卖第一版）',
+                        '小步快跑：快速迭代而非完美主义',
+                        '克制设计：只做核心功能（反例：今夜酒店特价）',
+                        '拥抱变化：准备B计划C计划'
+                    ]
+                },
+                {
+                    id: 'business-model-canvas',
+                    name: '商业模式画布',
+                    description: '九宫格商业模式梳理工具，全面分析业务逻辑',
+                    quote: '帮助创业者在一页纸上看清业务全貌',
+                    level: 2,
+                    position: [25, 0, -30],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['unit-economics'],
+                    parent: 'business-model',
+                    modules: [
+                        '客户细分：为谁创造价值？',
+                        '价值主张：解决什么痛点？',
+                        '渠道通路：如何触达用户？',
+                        '客户关系：如何维护关系？',
+                        '收入来源：如何赚钱？',
+                        '核心资源：需要什么资源？',
+                        '关键业务：必须做什么？',
+                        '重要合作：需要谁帮助？',
+                        '成本结构：主要成本是什么？'
+                    ]
+                },
+                {
+                    id: 'unit-economics',
+                    name: '单元经济测算仪',
+                    description: '验证单客户经济模型是否成立',
+                    quote: '单客户利润 = （客单价 × 复购率） - （获客成本 + 服务成本）',
+                    level: 2,
+                    position: [10, 0, -35],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    parent: 'business-model',
+                    metrics: [
+                        '关键指标：CAC（获客成本）、LTV（客户终身价值）',
+                        '健康标准：LTV > 3×CAC',
+                        '现金流压力测试：现有资金能支撑几个月？'
+                    ]
+                },
+                {
+                    id: 'growth-channels',
+                    name: '增长渠道全扫描',
+                    description: '系统化评估各种增长渠道的效果和成本',
+                    quote: '找到可规模化的增长渠道',
+                    level: 2,
+                    position: [-10, 0, -35],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['aarrr-model'],
+                    parent: 'growth-expansion',
+                    channels: [
+                        '内容营销：适合早期验证，成本低',
+                        '搜索引擎优化：适合稳定期，成本中',
+                        '付费广告：适合扩张期，成本高',
+                        '裂变营销：适合产品成熟期，成本中'
+                    ]
+                },
+                {
+                    id: 'aarrr-model',
+                    name: '增长黑客AARRR模型',
+                    description: '用户生命周期管理的经典框架',
+                    quote: '从获客到推荐的完整用户旅程',
+                    level: 2,
+                    position: [-25, 0, -30],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    parent: 'growth-expansion',
+                    stages: [
+                        'Acquisition（获客）→ 如何获取用户',
+                        'Activation（激活）→ 如何让用户使用',
+                        'Retention（留存）→ 如何留住用户',
+                        'Revenue（变现）→ 如何实现收入',
+                        'Referral（推荐）→ 如何让用户推荐'
+                    ]
+                },
+                {
+                    id: 'barrier-types',
+                    name: '壁垒类型识别',
+                    description: '识别和构建不同类型的竞争壁垒',
+                    quote: '建立长期竞争优势，防止被模仿',
+                    level: 2,
+                    position: [-35, 0, 0],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['moat-health-check'],
+                    parent: 'barrier-construction',
+                    types: [
+                        '规模效应 - 规模越大成本越低',
+                        '网络效应 - 用户越多价值越大',
+                        '品牌心智 - 用户认知和信任',
+                        '技术专利 - 技术领先和专利保护',
+                        '转换成本 - 用户替换成本高'
+                    ]
+                },
+                {
+                    id: 'moat-health-check',
+                    name: '护城河健康度诊断',
+                    description: '评估当前竞争壁垒的强度和可持续性',
+                    quote: '定期诊断壁垒健康度，及时加固',
+                    level: 2,
+                    position: [-40, 0, 15],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    parent: 'barrier-construction',
+                    diagnosis: [
+                        '品牌认知度：中等 → 提升策略：内容营销+口碑传播',
+                        '用户粘性：高 → 提升策略：提升替换成本',
+                        '技术领先：低 → 提升策略：研发投入+专利布局'
+                    ]
+                }
+            ],
+            
+            // 第三层：典型陷阱
+            level3: [
+                {
+                    id: 'pseudo-demand',
+                    name: '伪需求陷阱',
+                    description: '混淆"伪需求"，误判用户真实需求',
+                    quote: '如共享充电宝早期被质疑为伪需求',
+                    level: 3,
+                    position: [0, 0, 55],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    parent: 'demand-validation',
+                    examples: [
+                        '混淆"伪需求"（如共享充电宝早期质疑）',
+                        '误判时间窗口（如在线教育政策变化）',
+                        '样本偏差（只访谈友好用户）'
+                    ]
+                },
+                {
+                    id: 'over-engineering',
+                    name: '过度设计陷阱',
+                    description: '功能过度设计，忽略核心价值',
+                    quote: '90%功能无人使用',
+                    level: 3,
+                    position: [45, 0, 25],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    parent: 'solution-design',
+                    examples: [
+                        '功能过度设计（90%功能无人使用）',
+                        '技术驱动而非需求驱动',
+                        '忽略用户体验门槛'
+                    ]
+                },
+                {
+                    id: 'unclear-revenue',
+                    name: '收入模式不清晰',
+                    description: '商业模式不清晰，指望"以后赚钱"',
+                    quote: '收入模式不清晰是创业失败的主要原因',
+                    level: 3,
+                    position: [30, 0, -40],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    parent: 'business-model',
+                    examples: [
+                        '收入模式不清晰（指望"以后赚钱"）',
+                        '成本控制失效（如共享单车运维成本）',
+                        '规模不经济（越大越亏）'
+                    ]
+                },
+                {
+                    id: 'premature-scaling',
+                    name: '过早规模化',
+                    description: '需求未验证就投入大量资源扩张',
+                    quote: '在需求未验证前，投入大量资源做增长是巨大的浪费',
+                    level: 3,
+                    position: [-30, 0, -40],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    parent: 'growth-expansion',
+                    examples: [
+                        '过早规模化（需求未验证就烧钱）',
+                        '依赖单一渠道（如仅靠微信封杀风险）',
+                        '虚荣指标误导（下载量≠活跃用户）'
+                    ]
+                },
+                {
+                    id: 'feature-barrier',
+                    name: '功能当壁垒',
+                    description: '误把功能当壁垒，忽视真正的竞争壁垒',
+                    quote: '功能易被复制，不是真正的壁垒',
+                    level: 3,
+                    position: [-45, 0, 25],
+                    color: 0x45b7d1,
+                    size: 2.2,
+                    parent: 'barrier-construction',
+                    examples: [
+                        '误把功能当壁垒（易被复制）',
+                        '忽视生态系统建设（单点脆弱）',
+                        '壁垒投入过早（应验证需求后投入）'
+                    ]
+                }
+            ],
+            
+            // 第四层：成功案例
+            level4: [
+                {
+                    id: 'duozhuayu',
+                    name: '多抓鱼案例',
+                    description: '通过简单问题验证二手书回收需求',
+                    quote: '通过"你愿意卖书给我们吗"简单问题验证需求',
+                    level: 4,
+                    position: [10, 0, 60],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    parent: 'demand-validation',
+                    insights: [
+                        '用最简单的方式验证核心需求',
+                        '关注用户真实行为而非口头表达',
+                        '从小众需求切入，逐步扩展'
+                    ]
+                },
+                {
+                    id: 'meituan',
+                    name: '美团外卖案例',
+                    description: 'MVP验证：微信群+Excel人工处理',
+                    quote: '第一版仅微信群+Excel人工处理',
+                    level: 4,
+                    position: [50, 0, 35],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    parent: 'solution-design',
+                    insights: [
+                        '用最低成本验证核心业务流程',
+                        '人工模拟验证可行性',
+                        '快速迭代，小步快跑'
+                    ]
+                },
+                {
+                    id: 'shuzu-tech',
+                    name: '数族科技案例',
+                    description: '从免费策略逐步找到发票SaaS付费模式',
+                    quote: '从免费策略逐步找到付费模式',
+                    level: 4,
+                    position: [35, 0, -45],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    parent: 'business-model',
+                    insights: [
+                        '从免费开始积累用户',
+                        '逐步测试不同付费模式',
+                        '找到真正愿意付费的用户群体'
+                    ]
+                },
+                {
+                    id: 'bytedance',
+                    name: '字节跳动案例',
+                    description: '通过预装和算法实现低成本获客',
+                    quote: '通过预装低成本获客策略',
+                    level: 4,
+                    position: [-35, 0, -45],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    parent: 'growth-expansion',
+                    insights: [
+                        '测试12款产品后第13款（今日头条）成功',
+                        '通过预装实现低成本获客',
+                        '算法推荐技术建立核心优势'
+                    ]
+                },
+                {
+                    id: 'tunalas',
+                    name: '图拉斯案例',
+                    description: '设计专利+品牌认知双重壁垒',
+                    quote: '设计专利+品牌认知双重壁垒',
+                    level: 4,
+                    position: [-50, 0, 35],
+                    color: 0x96ceb4,
+                    size: 1.8,
+                    parent: 'barrier-construction',
+                    insights: [
+                        '高客单价+高品质的盈利模型',
+                        '设计专利建立技术壁垒',
+                        '品牌建设建立心智壁垒'
+                    ]
+                }
+            ]
+        };
+
+        const nodes = {};
+        const nodeMeshes = [];
+        const connections = [];
+
+        // 创建所有节点
+        function createNodes() {
+            // 创建中心节点
+            const coreData = entrepreneurshipData.core;
+            const coreGeometry = new THREE.SphereGeometry(coreData.size, 32, 32);
+            const coreMaterial = new THREE.MeshPhongMaterial({ 
+                color: coreData.color,
+                emissive: coreData.color,
+                emissiveIntensity: 0.3
+            });
+            const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
+            coreMesh.position.set(...coreData.position);
+            coreMesh.userData = coreData;
+            scene.add(coreMesh);
+            nodes[coreData.id] = coreMesh;
+            nodeMeshes.push(coreMesh);
+            
+            updateDebugInfo(`创建核心节点: ${coreData.name}`);
+
+            // 创建各层节点
+            ['level1', 'level2', 'level3', 'level4'].forEach(level => {
+                entrepreneurshipData[level].forEach(nodeData => {
+                    const geometry = new THREE.SphereGeometry(nodeData.size, 24, 24);
+                    const material = new THREE.MeshPhongMaterial({ 
+                        color: nodeData.color,
+                        emissive: nodeData.color,
+                        emissiveIntensity: 0.2
+                    });
+                    
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.position.set(...nodeData.position);
+                    mesh.userData = nodeData;
+                    
+                    scene.add(mesh);
+                    nodes[nodeData.id] = mesh;
+                    nodeMeshes.push(mesh);
+                    
+                    updateDebugInfo(`创建节点: ${nodeData.name}`);
+                });
+            });
+            
+            updateDebugInfo(`共创建 ${nodeMeshes.length} 个节点`);
+        }
+
+        // 创建连接线
+        function createConnections() {
+            // 从中心到第一层的连接
+            entrepreneurshipData.level1.forEach(node => {
+                createConnection('entrepreneurship-core', node.id, entrepreneurshipData.core.color);
+            });
+            
+            // 第一层内部的连接（五步顺序）
+            entrepreneurshipData.level1.forEach(node => {
+                node.connections.forEach(targetId => {
+                    createConnection(node.id, targetId, node.color, 0.6);
+                });
+            });
+            
+            // 跨层连接（父级关系）
+            ['level2', 'level3', 'level4'].forEach(level => {
+                entrepreneurshipData[level].forEach(node => {
+                    if (node.parent) {
+                        createConnection(node.parent, node.id, node.color);
+                    }
+                });
+            });
+            
+            // 同层内部的连接
+            ['level2', 'level3', 'level4'].forEach(level => {
+                entrepreneurshipData[level].forEach(node => {
+                    if (node.connections) {
+                        node.connections.forEach(targetId => {
+                            createConnection(node.id, targetId, node.color, 0.4);
+                        });
+                    }
+                });
+            });
+            
+            updateDebugInfo(`创建了 ${connections.length} 条连接线`);
+        }
+
+        function createConnection(sourceId, targetId, color = 0x888888, opacity = 0.7) {
+            const sourceNode = nodes[sourceId];
+            const targetNode = nodes[targetId];
+            
+            if (sourceNode && targetNode) {
+                // 使用曲线创建更自然的连接
+                const start = sourceNode.position.clone();
+                const end = targetNode.position.clone();
+                
+                // 计算控制点使曲线更平滑
+                const mid = new THREE.Vector3().lerpVectors(start, end, 0.5);
+                mid.y += 5; // 给曲线一些高度
+                
+                const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+                
+                const points = curve.getPoints(20);
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                
+                const material = new THREE.LineBasicMaterial({ 
+                    color: color,
+                    transparent: true,
+                    opacity: opacity,
+                    linewidth: 2
+                });
+                
+                const curveLine = new THREE.Line(geometry, material);
+                scene.add(curveLine);
+                connections.push(curveLine);
+            }
+        }
+
+        // 点击事件处理
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        // 绑定点击事件到canvas
+        renderer.domElement.addEventListener('click', onNodeClick, false);
+
+        function onNodeClick(event) {
+            // 计算标准化设备坐标
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            
+            updateDebugInfo(`点击位置: (${mouse.x.toFixed(2)}, ${mouse.y.toFixed(2)})`);
+            
+            // 更新射线
+            raycaster.setFromCamera(mouse, camera);
+            
+            // 检测交集
+            const intersects = raycaster.intersectObjects(nodeMeshes);
+            updateDebugInfo(`检测到 ${intersects.length} 个交点`);
+            
+            if (intersects.length > 0) {
+                const clickedObject = intersects[0].object;
+                const nodeData = clickedObject.userData;
+                
+                updateDebugInfo(`成功点击: ${nodeData.name}`);
+                displayNodeInfo(nodeData);
+                animateClick(clickedObject);
+            } else {
+                updateDebugInfo('未点击到任何节点');
+            }
+        }
+
+        function displayNodeInfo(nodeData) {
+            const details = document.getElementById('node-details');
+            
+            // 获取关联节点名称
+            let connectionsInfo = '';
+            if (nodeData.connections && nodeData.connections.length > 0) {
+                const connectionNames = nodeData.connections.map(id => {
+                    let nodeName = id;
+                    // 查找节点名称
+                    if (id === 'entrepreneurship-core') nodeName = '创业五步法';
+                    else {
+                        ['level1', 'level2', 'level3', 'level4'].forEach(level => {
+                            const found = entrepreneurshipData[level].find(n => n.id === id);
+                            if (found) nodeName = found.name;
+                        });
+                    }
+                    return nodeName;
+                });
+                
+                connectionsInfo = `<div class="node-connections"><strong>关联节点:</strong> ${connectionNames.join(', ')}</div>`;
+            }
+            
+            // 核心问题列表
+            let coreQuestionsInfo = '';
+            if (nodeData.coreQuestions) {
+                coreQuestionsInfo = `
+                    <div class="node-connections"><strong>核心目标:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.coreQuestions.map(q => `<li>${q}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 步骤/工具说明
+            let stepsInfo = '';
+            if (nodeData.steps) {
+                stepsInfo = `
+                    <div class="node-connections"><strong>实施步骤:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.steps.map(s => `<li>${s}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 表格信息
+            let tableInfo = '';
+            if (nodeData.table) {
+                tableInfo = `
+                    <div class="node-connections"><strong>关键假设分析:</strong></div>
+                    <table class="tool-table">
+                        <thead>
+                            <tr>
+                                ${nodeData.table.headers.map(h => `<th>${h}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${nodeData.table.rows.map(row => `
+                                <tr>
+                                    ${row.map(cell => `<td>${cell}</td>`).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+            
+            // 测试/原则信息
+            let testsInfo = '';
+            if (nodeData.tests) {
+                testsInfo = `
+                    <div class="node-connections"><strong>测试方法:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.tests.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            if (nodeData.principles) {
+                testsInfo = `
+                    <div class="node-connections"><strong>核心原则:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.principles.map(p => `<li>${p}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 模块信息
+            let modulesInfo = '';
+            if (nodeData.modules) {
+                modulesInfo = `
+                    <div class="node-connections"><strong>关键模块:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.modules.map(m => `<li>${m}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 指标信息
+            let metricsInfo = '';
+            if (nodeData.metrics) {
+                metricsInfo = `
+                    <div class="node-connections"><strong>关键指标:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.metrics.map(m => `<li>${m}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 渠道信息
+            let channelsInfo = '';
+            if (nodeData.channels) {
+                channelsInfo = `
+                    <div class="node-connections"><strong>增长渠道:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.channels.map(c => `<li>${c}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 阶段信息
+            let stagesInfo = '';
+            if (nodeData.stages) {
+                stagesInfo = `
+                    <div class="node-connections"><strong>用户旅程:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.stages.map(s => `<li>${s}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 类型信息
+            let typesInfo = '';
+            if (nodeData.types) {
+                typesInfo = `
+                    <div class="node-connections"><strong>壁垒类型:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.types.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 诊断信息
+            let diagnosisInfo = '';
+            if (nodeData.diagnosis) {
+                diagnosisInfo = `
+                    <div class="node-connections"><strong>健康度诊断:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.diagnosis.map(d => `<li>${d}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 层级信息
+            let levelsInfo = '';
+            if (nodeData.levels) {
+                levelsInfo = `
+                    <div class="node-connections"><strong>验证层级:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.levels.map(l => `<li>${l}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 案例信息
+            let examplesInfo = '';
+            if (nodeData.examples) {
+                examplesInfo = `
+                    <div class="node-connections"><strong>典型表现:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.examples.map(e => `<li>${e}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 洞察信息
+            let insightsInfo = '';
+            if (nodeData.insights) {
+                insightsInfo = `
+                    <div class="node-connections"><strong>关键洞察:</strong></div>
+                    <ul class="node-list">
+                        ${nodeData.insights.map(i => `<li>${i}</li>`).join('')}
+                    </ul>
+                `;
+            }
+            
+            // 示例信息
+            let exampleInfo = '';
+            if (nodeData.example) {
+                exampleInfo = `<div class="node-connections"><strong>应用案例:</strong> ${nodeData.example}</div>`;
+            }
+            
+            details.innerHTML = `
+                <div class="node-title level-${nodeData.level}">${nodeData.name}</div>
+                <div class="node-description">${nodeData.description}</div>
+                <div class="node-quote">${nodeData.quote}</div>
+                ${coreQuestionsInfo}
+                ${stepsInfo}
+                ${tableInfo}
+                ${testsInfo}
+                ${modulesInfo}
+                ${metricsInfo}
+                ${channelsInfo}
+                ${stagesInfo}
+                ${typesInfo}
+                ${diagnosisInfo}
+                ${levelsInfo}
+                ${examplesInfo}
+                ${insightsInfo}
+                ${exampleInfo}
+                ${connectionsInfo}
+            `;
+        }
+
+        function animateClick(node) {
+            // 重置所有节点
+            nodeMeshes.forEach(mesh => {
+                mesh.scale.set(1, 1, 1);
+                mesh.material.emissiveIntensity = 0.2;
+            });
+            
+            // 高亮选中节点
+            node.scale.set(1.3, 1.3, 1.3);
+            node.material.emissiveIntensity = 0.5;
+        }
+
+        // 控制功能
+        document.getElementById('reset-view').addEventListener('click', () => {
+            controls.reset();
+            camera.position.set(0, 0, 80);
+        });
+
+        document.getElementById('toggle-links').addEventListener('click', () => {
+            connections.forEach(conn => {
+                conn.visible = !conn.visible;
+            });
+            updateDebugInfo(connections[0].visible ? '显示所有连接' : '隐藏所有连接');
+        });
+
+        document.getElementById('show-path').addEventListener('click', () => {
+            // 显示创业五步法路径
+            const pathNodes = [
+                'entrepreneurship-core', 
+                'demand-validation', 
+                'solution-design', 
+                'business-model', 
+                'growth-expansion', 
+                'barrier-construction'
+            ];
+            highlightPath(pathNodes);
+            updateDebugInfo('显示创业五步法完整路径');
+        });
+
+        function highlightPath(pathNodeIds) {
+            // 重置所有节点
+            nodeMeshes.forEach(mesh => {
+                mesh.scale.set(1, 1, 1);
+                mesh.material.emissiveIntensity = 0.2;
+            });
+            
+            // 高亮路径上的节点
+            pathNodeIds.forEach(id => {
+                if (nodes[id]) {
+                    nodes[id].scale.set(1.3, 1.3, 1.3);
+                    nodes[id].material.emissiveIntensity = 0.6;
+                }
+            });
+            
+            // 显示路径信息
+            const pathNames = pathNodeIds.map(id => {
+                if (id === 'entrepreneurship-core') return '创业五步法';
+                let name = id;
+                ['level1', 'level2', 'level3', 'level4'].forEach(level => {
+                    const found = entrepreneurshipData[level].find(n => n.id === id);
+                    if (found) name = found.name;
+                });
+                return name;
+            });
+            
+            const details = document.getElementById('node-details');
+            details.innerHTML = `
+                <div class="node-title">创业五步法完整路径</div>
+                <div class="node-description">${pathNames.join(' → ')}</div>
+                <div class="node-quote">顺序至关重要：后一步的验证以前一步的成功为基础</div>
+                <div class="node-connections">点击任意节点查看详细信息</div>
+            `;
+        }
+
+        // 添加环形引导线
+        function createRingGuides() {
+            const ringRadii = [25, 45, 55, 60];
+            const ringColors = [0xe94560, 0x4ecdc4, 0x45b7d1, 0x96ceb4];
+            const ringNames = ['五步里程碑', '关键工具包', '典型陷阱', '成功案例'];
+            
+            ringRadii.forEach((radius, index) => {
+                const geometry = new THREE.RingGeometry(radius - 0.5, radius + 0.5, 64);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: ringColors[index],
+                    transparent: true,
+                    opacity: 0.1,
+                    side: THREE.DoubleSide
+                });
+                const ring = new THREE.Mesh(geometry, material);
+                ring.rotation.x = Math.PI / 2;
+                scene.add(ring);
+            });
+        }
+
+        // 添加背景粒子
+        function createParticles() {
+            const particleCount = 1000;
+            const particles = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            
+            for (let i = 0; i < particleCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 200;
+            }
+            
+            particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            
+            const particleMaterial = new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 0.3,
+                transparent: true,
+                opacity: 0.5
+            });
+            
+            const particleSystem = new THREE.Points(particles, particleMaterial);
+            scene.add(particleSystem);
+        }
+
+        // 初始化场景
+        function initScene() {
+            createRingGuides();
+            createNodes();
+            createConnections();
+            createParticles();
+            
+            // 初始显示核心节点信息
+            displayNodeInfo(entrepreneurshipData.core);
+            
+            updateDebugInfo('场景初始化完成，点击节点查看详细信息');
+        }
+
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // 节点浮动效果
+            const time = Date.now() * 0.001;
+            nodeMeshes.forEach((node, index) => {
+                // 中心节点不浮动
+                if (node.userData.id !== 'entrepreneurship-core') {
+                    const float = Math.sin(time * 0.8 + index) * 0.8;
+                    node.position.y = float;
+                }
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // 窗口调整
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 启动应用
+        initScene();
+        animate();
+    </script>
+</body>
+</html>

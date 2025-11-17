@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI知识图谱 - 完整版</title>
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background: radial-gradient(circle at center, #0f0f23 0%, #000 100%);
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif; 
+            color: white; 
+        }
+        #container { 
+            width: 100%; 
+            height: 100%; 
+        }
+        #info-panel { 
+            position: absolute; 
+            top: 20px; 
+            left: 20px; 
+            background: rgba(0,0,0,0.85); 
+            padding: 20px; 
+            border-radius: 15px; 
+            max-width: 450px; 
+            z-index: 100; 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        #info-panel h2 {
+            margin-top: 0;
+            color: #4ecdc4;
+            border-bottom: 2px solid #4ecdc4;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .node-title {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .node-description {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .node-quote {
+            font-style: italic;
+            color: #aaa;
+            border-left: 3px solid #4ecdc4;
+            padding-left: 10px;
+            margin: 10px 0;
+        }
+        .node-connections {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-top: 15px;
+        }
+        #debug-panel { 
+            position: absolute; 
+            top: 20px; 
+            right: 20px; 
+            background: rgba(0,0,0,0.85); 
+            padding: 15px; 
+            border-radius: 10px; 
+            max-width: 300px; 
+            z-index: 100; 
+            font-size: 12px; 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        button {
+            background: #4ecdc4;
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #45b7d1;
+            transform: translateY(-2px);
+        }
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .level-1 { color: #ff6b6b; }
+        .level-2 { color: #4ecdc4; }
+        .level-3 { color: #45b7d1; }
+        .level-4 { color: #96ceb4; }
+        .level-core { color: #ffd93d; }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    <div id="info-panel">
+        <h2>AI知识图谱</h2>
+        <div id="node-details">点击任意节点查看详细信息</div>
+    </div>
+    <div id="debug-panel">
+        <h4>系统状态</h4>
+        <div id="debug-info">等待点击...</div>
+    </div>
+    
+    <div class="legend">
+        <h4>知识层级</h4>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #ffd93d;"></div>
+            <span>核心枢纽</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #ff6b6b;"></div>
+            <span>底层逻辑（道）</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #4ecdc4;"></div>
+            <span>模型引擎（器）</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #45b7d1;"></div>
+            <span>实战应用（术）</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-dot" style="background: #96ceb4;"></div>
+            <span>进阶落地（局）</span>
+        </div>
+    </div>
+    
+    <div id="controls">
+        <button id="reset-view">重置视图</button>
+        <button id="toggle-links">显示/隐藏连接</button>
+        <button id="show-path">显示学习路径</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    
+    <script>
+        // 初始化
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('container').appendChild(renderer.domElement);
+        
+        // 调试信息
+        function updateDebugInfo(message) {
+            document.getElementById('debug-info').innerHTML = message;
+            console.log('DEBUG:', message);
+        }
+
+        updateDebugInfo('Three.js 初始化完成');
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        camera.position.z = 60;
+
+        // 光源
+        scene.add(new THREE.AmbientLight(0x404040, 0.6));
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+        directionalLight.position.set(50, 50, 50);
+        scene.add(directionalLight);
+
+        // 完整的AI知识体系数据
+        const aiKnowledgeData = {
+            // 中心节点
+            core: {
+                id: 'ai-core',
+                name: '人工智能 (AI)',
+                description: '让机器能像人一样思考、学习、干活的总称',
+                quote: '这是大旗，底下所有技术都是为这个目标服务的',
+                level: 'core',
+                position: [0, 0, 0],
+                color: 0xffd93d,
+                size: 5
+            },
+            
+            // 第一层：底层逻辑（道）
+            level1: [
+                {
+                    id: 'ml',
+                    name: '机器学习 (ML)',
+                    description: 'AI的核心打法，让电脑从数据里自己找规律，不用手把手写死规则',
+                    quote: '从"手工作业"升级到"自动化流水线"的关键一步',
+                    level: 1,
+                    position: [0, 0, 20],
+                    color: 0xff6b6b,
+                    size: 3,
+                    connections: ['dl', 'nn']
+                },
+                {
+                    id: 'dl',
+                    name: '深度学习 (DL)',
+                    description: '机器学习里最猛的一个门派，用"神经网络"模仿人脑，处理复杂问题',
+                    quote: '当前所有AI爆款的发动机，比如图像识别、大模型',
+                    level: 1,
+                    position: [17.3, 0, 10],
+                    color: 0xff6b6b,
+                    size: 3,
+                    connections: ['ml', 'nn']
+                },
+                {
+                    id: 'nn',
+                    name: '神经网络 (NN)',
+                    description: '深度学习的物理结构，像乐高积木，通过多层神经元连接来模拟人脑',
+                    quote: 'AI的"大脑"物理结构，决定了它的学习能力天花板',
+                    level: 1,
+                    position: [17.3, 0, -10],
+                    color: 0xff6b6b,
+                    size: 3,
+                    connections: ['ml', 'dl']
+                }
+            ],
+            
+            // 第二层：模型引擎（器）
+            level2: [
+                {
+                    id: 'llm',
+                    name: '大语言模型 (LLM)',
+                    description: '专门处理和生成人类语言的超大规模神经网络',
+                    quote: '像一个读遍天下书的智者，你问它什么，它都能跟你聊',
+                    level: 2,
+                    position: [0, 0, 35],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['multimodal', 'genai'],
+                    parent: 'nn'
+                },
+                {
+                    id: 'multimodal',
+                    name: '多模态模型',
+                    description: '不只看文字，还能理解图片、声音等多种信息的"全能型"模型',
+                    quote: '从"文科生"进化成了"全科生"，更接近人类的感知方式',
+                    level: 2,
+                    position: [30.3, 0, 17.5],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['llm', 'open-source'],
+                    parent: 'dl'
+                },
+                {
+                    id: 'open-source',
+                    name: '开源模型',
+                    description: '把源代码和模型权重公开，让你能免费使用、修改和分发的模型',
+                    quote: '把"祖传秘方"公开了，谁都能照着做菜还能自己改良',
+                    level: 2,
+                    position: [30.3, 0, -17.5],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['closed-source', 'api'],
+                    parent: 'ml'
+                },
+                {
+                    id: 'closed-source',
+                    name: '闭源模型',
+                    description: '不公开内部细节，你只能通过API调用，无法自行修改的模型',
+                    quote: '像租用"云厨房"，菜好吃，但你不知道配方，也不能自己改',
+                    level: 2,
+                    position: [0, 0, -35],
+                    color: 0x4ecdc4,
+                    size: 2.8,
+                    connections: ['open-source', 'api'],
+                    parent: 'ml'
+                }
+            ],
+            
+            // 第三层：实战应用（术）
+            level3: [
+                {
+                    id: 'genai',
+                    name: '生成式AI (GenAI)',
+                    description: '能"无中生有"，创造全新内容（文字、图片、代码等）的AI',
+                    quote: '从"分析师"变成了"创造师"，是内容生产的革命',
+                    level: 3,
+                    position: [0, 0, 50],
+                    color: 0x45b7d1,
+                    size: 2.5,
+                    connections: ['prompt', 'fine-tuning'],
+                    parent: 'llm'
+                },
+                {
+                    id: 'prompt',
+                    name: '提示词 (Prompt)',
+                    description: '你给AI下的指令或问题，是与AI沟通的"方向盘"',
+                    quote: '像给厨师点菜，要说"微辣多放醋"，AI才能给你想要的',
+                    level: 3,
+                    position: [43.3, 0, 25],
+                    color: 0x45b7d1,
+                    size: 2.5,
+                    connections: ['genai', 'rag'],
+                    parent: 'llm'
+                },
+                {
+                    id: 'api',
+                    name: 'API',
+                    description: '应用程序编程接口，让你能直接调用别人封装好的AI能力',
+                    quote: 'AI能力的"标准插座"，即插即用，不用自己发电',
+                    level: 3,
+                    position: [43.3, 0, -25],
+                    color: 0x45b7d1,
+                    size: 2.5,
+                    connections: ['agent', 'rag'],
+                    parent: 'open-source'
+                }
+            ],
+            
+            // 第四层：进阶落地（局）
+            level4: [
+                {
+                    id: 'fine-tuning',
+                    name: '微调 (Fine-tuning)',
+                    description: '用你自己的专业数据，在预训练模型的基础上进行二次训练',
+                    quote: '给通用AI"开小灶"，把它培养成你行业的专属专家',
+                    level: 4,
+                    position: [0, 0, 65],
+                    color: 0x96ceb4,
+                    size: 2.2,
+                    connections: ['rag', 'agent'],
+                    parent: 'genai'
+                },
+                {
+                    id: 'rag',
+                    name: 'RAG (检索增强生成)',
+                    description: '让AI在回答问题前，先从你的知识库检索相关信息，再生成答案',
+                    quote: '让AI"先翻书，再答题"，从根本上杜绝胡说八道',
+                    level: 4,
+                    position: [56.3, 0, 32.5],
+                    color: 0x96ceb4,
+                    size: 2.2,
+                    connections: ['fine-tuning', 'agent'],
+                    parent: 'prompt'
+                },
+                {
+                    id: 'agent',
+                    name: 'AI代理 (AI Agent)',
+                    description: '能自主理解、规划、执行复杂任务，并调用工具完成的智能体',
+                    quote: '从"算盘"升级为"AI员工"，你只管下目标，它负责搞定全过程',
+                    level: 4,
+                    position: [56.3, 0, -32.5],
+                    color: 0x96ceb4,
+                    size: 2.2,
+                    connections: ['fine-tuning', 'rag'],
+                    parent: 'api'
+                }
+            ]
+        };
+
+        const nodes = {};
+        const nodeMeshes = [];
+        const connections = [];
+
+        // 创建所有节点
+        function createNodes() {
+            // 创建中心节点
+            const coreData = aiKnowledgeData.core;
+            const coreGeometry = new THREE.SphereGeometry(coreData.size, 32, 32);
+            const coreMaterial = new THREE.MeshPhongMaterial({ 
+                color: coreData.color,
+                emissive: coreData.color,
+                emissiveIntensity: 0.3
+            });
+            const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
+            coreMesh.position.set(...coreData.position);
+            coreMesh.userData = coreData;
+            scene.add(coreMesh);
+            nodes[coreData.id] = coreMesh;
+            nodeMeshes.push(coreMesh);
+            
+            updateDebugInfo(`创建核心节点: ${coreData.name}`);
+
+            // 创建各层节点
+            ['level1', 'level2', 'level3', 'level4'].forEach(level => {
+                aiKnowledgeData[level].forEach(nodeData => {
+                    const geometry = new THREE.SphereGeometry(nodeData.size, 24, 24);
+                    const material = new THREE.MeshPhongMaterial({ 
+                        color: nodeData.color,
+                        emissive: nodeData.color,
+                        emissiveIntensity: 0.2
+                    });
+                    
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.position.set(...nodeData.position);
+                    mesh.userData = nodeData;
+                    
+                    scene.add(mesh);
+                    nodes[nodeData.id] = mesh;
+                    nodeMeshes.push(mesh);
+                    
+                    updateDebugInfo(`创建节点: ${nodeData.name}`);
+                });
+            });
+            
+            updateDebugInfo(`共创建 ${nodeMeshes.length} 个节点`);
+        }
+
+        // 创建连接线
+        function createConnections() {
+            // 从中心到第一层的连接
+            aiKnowledgeData.level1.forEach(node => {
+                createConnection('ai-core', node.id, aiKnowledgeData.core.color);
+            });
+            
+            // 第一层内部的连接
+            aiKnowledgeData.level1.forEach(node => {
+                node.connections.forEach(targetId => {
+                    createConnection(node.id, targetId, node.color, 0.4);
+                });
+            });
+            
+            // 跨层连接（父级关系）
+            ['level2', 'level3', 'level4'].forEach(level => {
+                aiKnowledgeData[level].forEach(node => {
+                    if (node.parent) {
+                        createConnection(node.parent, node.id, node.color);
+                    }
+                });
+            });
+            
+            // 同层内部的连接
+            ['level2', 'level3', 'level4'].forEach(level => {
+                aiKnowledgeData[level].forEach(node => {
+                    node.connections.forEach(targetId => {
+                        createConnection(node.id, targetId, node.color, 0.4);
+                    });
+                });
+            });
+            
+            updateDebugInfo(`创建了 ${connections.length} 条连接线`);
+        }
+
+        function createConnection(sourceId, targetId, color = 0x888888, opacity = 0.7) {
+            const sourceNode = nodes[sourceId];
+            const targetNode = nodes[targetId];
+            
+            if (sourceNode && targetNode) {
+                // 使用曲线创建更自然的连接
+                const start = sourceNode.position.clone();
+                const end = targetNode.position.clone();
+                
+                // 计算控制点使曲线更平滑
+                const mid = new THREE.Vector3().lerpVectors(start, end, 0.5);
+                mid.y += 8; // 给曲线一些高度
+                
+                const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+                
+                const points = curve.getPoints(20);
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                
+                const material = new THREE.LineBasicMaterial({ 
+                    color: color,
+                    transparent: true,
+                    opacity: opacity,
+                    linewidth: 2
+                });
+                
+                const curveLine = new THREE.Line(geometry, material);
+                scene.add(curveLine);
+                connections.push(curveLine);
+            }
+        }
+
+        // 点击事件处理
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        // 绑定点击事件到canvas
+        renderer.domElement.addEventListener('click', onNodeClick, false);
+
+        function onNodeClick(event) {
+            // 计算标准化设备坐标
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            
+            updateDebugInfo(`点击位置: (${mouse.x.toFixed(2)}, ${mouse.y.toFixed(2)})`);
+            
+            // 更新射线
+            raycaster.setFromCamera(mouse, camera);
+            
+            // 检测交集
+            const intersects = raycaster.intersectObjects(nodeMeshes);
+            updateDebugInfo(`检测到 ${intersects.length} 个交点`);
+            
+            if (intersects.length > 0) {
+                const clickedObject = intersects[0].object;
+                const nodeData = clickedObject.userData;
+                
+                updateDebugInfo(`成功点击: ${nodeData.name}`);
+                displayNodeInfo(nodeData);
+                animateClick(clickedObject);
+            } else {
+                updateDebugInfo('未点击到任何节点');
+            }
+        }
+
+        function displayNodeInfo(nodeData) {
+            const details = document.getElementById('node-details');
+            
+            // 获取关联节点名称
+            let connectionsInfo = '';
+            if (nodeData.connections && nodeData.connections.length > 0) {
+                const connectionNames = nodeData.connections.map(id => {
+                    let nodeName = id;
+                    // 查找节点名称
+                    if (id === 'ai-core') nodeName = 'AI核心';
+                    else {
+                        ['level1', 'level2', 'level3', 'level4'].forEach(level => {
+                            const found = aiKnowledgeData[level].find(n => n.id === id);
+                            if (found) nodeName = found.name;
+                        });
+                    }
+                    return nodeName;
+                });
+                
+                connectionsInfo = `<div class="node-connections"><strong>关联概念:</strong> ${connectionNames.join(', ')}</div>`;
+            }
+            
+            // 获取父节点名称（如果有）
+            let parentInfo = '';
+            if (nodeData.parent) {
+                let parentName = nodeData.parent;
+                if (nodeData.parent === 'ai-core') parentName = 'AI核心';
+                else {
+                    ['level1', 'level2', 'level3'].forEach(level => {
+                        const found = aiKnowledgeData[level].find(n => n.id === nodeData.parent);
+                        if (found) parentName = found.name;
+                    });
+                }
+                parentInfo = `<div class="node-connections"><strong>基础概念:</strong> ${parentName}</div>`;
+            }
+            
+            details.innerHTML = `
+                <div class="node-title level-${nodeData.level}">${nodeData.name}</div>
+                <div class="node-description">${nodeData.description}</div>
+                <div class="node-quote">老高解读: ${nodeData.quote}</div>
+                ${parentInfo}
+                ${connectionsInfo}
+                <div class="node-connections"><strong>知识层级:</strong> ${getLevelName(nodeData.level)}</div>
+            `;
+        }
+
+        function getLevelName(level) {
+            const levelNames = {
+                'core': '核心枢纽',
+                1: '底层逻辑（道）',
+                2: '模型引擎（器）',
+                3: '实战应用（术）',
+                4: '进阶落地（局）'
+            };
+            return levelNames[level] || '未知层级';
+        }
+
+        function animateClick(node) {
+            // 重置所有节点
+            nodeMeshes.forEach(mesh => {
+                mesh.scale.set(1, 1, 1);
+                mesh.material.emissiveIntensity = 0.2;
+            });
+            
+            // 高亮选中节点
+            node.scale.set(1.3, 1.3, 1.3);
+            node.material.emissiveIntensity = 0.5;
+        }
+
+        // 控制功能
+        document.getElementById('reset-view').addEventListener('click', () => {
+            controls.reset();
+            camera.position.set(0, 0, 60);
+        });
+
+        document.getElementById('toggle-links').addEventListener('click', () => {
+            connections.forEach(conn => {
+                conn.visible = !conn.visible;
+            });
+            updateDebugInfo(connections[0].visible ? '显示所有连接' : '隐藏所有连接');
+        });
+
+        document.getElementById('show-path').addEventListener('click', () => {
+            // 显示一条示例学习路径
+            const pathNodes = ['ai-core', 'ml', 'open-source', 'api', 'agent'];
+            highlightPath(pathNodes);
+            updateDebugInfo('显示学习路径: 基础 → 应用');
+        });
+
+        function highlightPath(pathNodeIds) {
+            // 重置所有节点
+            nodeMeshes.forEach(mesh => {
+                mesh.scale.set(1, 1, 1);
+                mesh.material.emissiveIntensity = 0.2;
+            });
+            
+            // 高亮路径上的节点
+            pathNodeIds.forEach(id => {
+                if (nodes[id]) {
+                    nodes[id].scale.set(1.3, 1.3, 1.3);
+                    nodes[id].material.emissiveIntensity = 0.6;
+                }
+            });
+            
+            // 显示路径信息
+            const pathNames = pathNodeIds.map(id => {
+                if (id === 'ai-core') return 'AI核心';
+                let name = id;
+                ['level1', 'level2', 'level3', 'level4'].forEach(level => {
+                    const found = aiKnowledgeData[level].find(n => n.id === id);
+                    if (found) name = found.name;
+                });
+                return name;
+            });
+            
+            const details = document.getElementById('node-details');
+            details.innerHTML = `
+                <div class="node-title">学习路径示例</div>
+                <div class="node-description">${pathNames.join(' → ')}</div>
+                <div class="node-quote">这是一条从基础理论到实际应用的学习路径</div>
+                <div class="node-connections">点击任意节点查看详细信息</div>
+            `;
+        }
+
+        // 添加环形引导线
+        function createRingGuides() {
+            const ringRadii = [20, 35, 50, 65];
+            const ringColors = [0xff6b6b, 0x4ecdc4, 0x45b7d1, 0x96ceb4];
+            const ringNames = ['底层逻辑', '模型引擎', '实战应用', '进阶落地'];
+            
+            ringRadii.forEach((radius, index) => {
+                const geometry = new THREE.RingGeometry(radius - 0.5, radius + 0.5, 64);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: ringColors[index],
+                    transparent: true,
+                    opacity: 0.1,
+                    side: THREE.DoubleSide
+                });
+                const ring = new THREE.Mesh(geometry, material);
+                ring.rotation.x = Math.PI / 2;
+                scene.add(ring);
+            });
+        }
+
+        // 添加背景粒子
+        function createParticles() {
+            const particleCount = 1000;
+            const particles = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            
+            for (let i = 0; i < particleCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 200;
+            }
+            
+            particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            
+            const particleMaterial = new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 0.3,
+                transparent: true,
+                opacity: 0.5
+            });
+            
+            const particleSystem = new THREE.Points(particles, particleMaterial);
+            scene.add(particleSystem);
+        }
+
+        // 初始化场景
+        function initScene() {
+            createRingGuides();
+            createNodes();
+            createConnections();
+            createParticles();
+            
+            // 初始显示核心节点信息
+            displayNodeInfo(aiKnowledgeData.core);
+            
+            updateDebugInfo('场景初始化完成，点击节点查看详细信息');
+        }
+
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // 节点浮动效果
+            const time = Date.now() * 0.001;
+            nodeMeshes.forEach((node, index) => {
+                // 中心节点不浮动
+                if (node.userData.id !== 'ai-core') {
+                    const float = Math.sin(time * 0.8 + index) * 0.8;
+                    node.position.y = float;
+                }
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // 窗口调整
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 启动应用
+        initScene();
+        animate();
+    </script>
+</body>
+</html>
